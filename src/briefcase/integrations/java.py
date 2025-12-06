@@ -1,4 +1,5 @@
 from __future__ import annotations
+from briefcase.utils.messages import format_warning
 
 import os
 import shutil
@@ -179,30 +180,19 @@ class JDK(ManagedTool):
 """
 
             except IndexError:
-                install_message = f"""
-*************************************************************************
-** WARNING: Unable to determine the version of Java that is installed  **
-*************************************************************************
+                install_message = format_warning(
+                    title=f"WARNING: JAVA_HOME does not point to a Java {cls.JDK_MAJOR_VER} JDK",
+                    body=f"""
+                Android requires a Java {cls.JDK_MAJOR_VER} JDK, but the location pointed to by
+                the JAVA_HOME environment variable:
 
-    Briefcase was unable to interpret the version information returned
-    by the Java compiler at the location indicated by the JAVA_HOME
-    environment variable.
+                {java_home}
 
-    Briefcase will continue by downloading and using its own JDK.
+                isn't a Java {cls.JDK_MAJOR_VER} JDK (it appears to be Java {version_str}).
 
-    Please report this as a bug at:
-
-        https://github.com/beeware/briefcase/issues/new
-
-
-    In your report, please including the output from running:
-
-        {java_home}/bin/javac -version
-
-    from the command prompt.
-
-*************************************************************************
-"""
+                Briefcase will proceed using its own JDK instance.
+                """,
+                )
 
         # macOS has a helpful system utility to determine JAVA_HOME. Try it.
         elif tools.host_os == "Darwin":
